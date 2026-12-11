@@ -36,12 +36,18 @@ jobs:
           inputPath: "./index.html"
           outputPath: "./Eric-F-Olsen-Resume.pdf"
 
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
       - name: Deploy with SSH and rsync
         uses: burnett01/rsync-deployments@7.0.1
         with:
           switches: -vr --delete-after --exclude .git/ --exclude .github/ --exclude .gitmodules --exclude LICENSE --exclude README.md
-          remote_path: /var/www/ericolsen.us/resume
+          remote_path: /opt/caddy/site/ericolsen.us/resume
           remote_host: ${{ secrets.HOMESERVER_URL }}
           remote_user: ${{ secrets.HOMESERVER_DEPLOY_USER }}
           remote_key: ${{ secrets.HOMESERVER_DEPLOY_KEY }}
-          remote_key_pass: ${{ secrets.HOMESERVER_DEPLOY_PASS }}
